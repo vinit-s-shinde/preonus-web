@@ -11,8 +11,9 @@ import starlight from '@astrojs/starlight';
 
 // https://astro.build/config
 export default defineConfig({
-    site: 'https://preonus-projects.github.io',
+    site: 'https://preonus.netlify.app',
     output: 'static',
+    compressHTML: true,
     prefetch: true,
     integrations: [
         tailwind({ applyBaseStyles: false }),
@@ -45,12 +46,56 @@ export default defineConfig({
         }),
         mdx({ optimize: true }),
         sitemap(),
-        starlight({ title: 'Preonus', disable404Route: true }),
+        starlight({
+            title: 'Preonus',
+            description: 'Build-time dependency injection framework for instant-startup Java & Kotlin applications and GraalVM native images.',
+            logo: {
+                dark: './src/assets/preonus-white-full.svg',
+                light: './src/assets/preonus-black-full.svg',
+                replacesTitle: true,
+            },
+            customCss: ['./src/styles/fonts.css', './src/styles/starlight.css'],
+            components: {
+                Header: './src/components/starlight/Header.astro',
+                ThemeSelect: './src/components/starlight/ThemeSelect.astro',
+                ThemeProvider: './src/components/starlight/ThemeProvider.astro',
+            },
+            tableOfContents: {
+                minHeadingLevel: 2,
+                maxHeadingLevel: 3,
+            },
+            editLink: {
+                baseUrl: 'https://github.com/preonus-projects/preonus-web/edit/main/',
+            },
+            lastUpdated: true,
+            sidebar: [
+                {
+                    label: 'Overview',
+                    items: [
+                        { label: 'Welcome to Preonus', slug: 'docs' },
+                    ],
+                },
+            ],
+            disable404Route: true,
+        }),
     ],
     image: {
         domains: ['v1.screenshot.11ty.dev', 'storage.googleapis.com', 'avatars.githubusercontent.com'],
     },
     vite: {
+        build: {
+            rollupOptions: {
+                onwarn(warning, warn) {
+                    if (
+                        warning.code === 'MODULE_LEVEL_DIRECTIVE' &&
+                        warning.id?.includes('hast-util-select')
+                    ) {
+                        return;
+                    }
+                    warn(warning);
+                },
+            },
+        },
         ssr: {
             noExternal: ['smartypants'],
         },
@@ -60,11 +105,8 @@ export default defineConfig({
                 'astro-icon > @iconify/utils > debug',
                 'astro-expressive-code/components',
                 'astro-expressive-code>hast-util-select',
-                'astro-expressive-code>rehype',
                 'astro-expressive-code>unist-util-visit',
-                'astro-expressive-code>rehype-format',
                 'astro-expressive-code>hastscript',
-                'astro-expressive-code>hast-util-from-html',
                 'astro-expressive-code>hast-util-to-string',
                 'astro-expressive-code>@expressive-code/core>postcss',
                 'astro-expressive-code>@expressive-code/core>postcss-nested',

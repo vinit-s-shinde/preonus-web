@@ -9,16 +9,18 @@ export type Props = {
 	title?: string;
 	rawTitle?: string;
 	description?: string;
+	keywords?: string | string[];
 	image?: { src: string; alt: string };
 	canonicalURL?: URL | null;
 	pageType?: 'website' | 'article';
 };
 
-const twitterHandle = 'astrodotbuild';
+const twitterHandle = undefined;
 
 const {
 	rawTitle,
 	description = siteInfo.description,
+	keywords = siteInfo.keywords,
 	image = siteInfo.image,
 	canonicalURL = new URL(Astro.request.url, Astro.site),
 	pageType = 'website',
@@ -39,18 +41,33 @@ const resolvedImage = {
 <meta name="theme-color" content="#8D46E7" />
 
 <!-- Fathom - beautiful, simple website analytics -->
+<link rel="dns-prefetch" href="https://cdn.usefathom.com" />
 <script is:inline src="https://cdn.usefathom.com/script.js" data-site="EZBHTSIG" defer></script>
 
 <!-- Low Priority Global Metadata -->
 <Favicon />
+<link rel="manifest" href="/site.webmanifest" />
 <link rel="mask-icon" href="/favicon.svg" color="#8D46E7" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="RSS" />
+<link
+	rel="alternate"
+	type="text/plain"
+	href="/llms.txt"
+	title="Preonus LLMs.txt"
+/>
+<link
+	rel="alternate"
+	type="text/plain"
+	href="/.well-known/ai-instructions.txt"
+	title="Preonus AI Instructions and Architecture Context"
+/>
 
 <SEO
 	name={siteInfo.name}
 	title={title}
 	description={description}
+	keywords={keywords}
 	image={resolvedImage}
 	twitter={{ handle: twitterHandle }}
 	og={{ type: pageType }}
